@@ -260,16 +260,28 @@
     }
 
     @media (max-width: 860px) {
-      .layout { grid-template-columns: 1fr; }
-      .side { order: -1; }
+      body { padding: 12px; }
+      .layout { grid-template-columns: 1fr; gap: 18px; }
+      .wheel-wrap { width: min(100%, 72vh, 520px); }
       .legend ul { grid-template-columns: 1fr 1fr; }
     }
 
     @media (max-width: 520px) {
-      .card { padding: 18px; border-radius: 22px; }
+      body { padding: 8px; }
+      .card { padding: 14px; border-radius: 20px; }
+      .header { margin-bottom: 10px; }
+      h1 { font-size: clamp(1.8rem, 9vw, 2.6rem); }
+      .subtitle { margin-top: 6px; font-size: 0.95rem; }
+      .layout { gap: 14px; }
+      .wheel-wrap { width: min(100%, calc(100vh - 230px)); }
+      .wheel-frame { padding: 12px; }
+      .hub { width: 74px; height: 74px; font-size: 0.82rem; }
+      .controls { margin-top: 10px; }
+      button { padding: 12px 18px; }
       .legend ul { grid-template-columns: 1fr; }
-      .plaque, .result, .legend { padding: 14px; }
-      .pointer { border-left-width: 18px; border-right-width: 18px; border-top-width: 36px; }
+      .plaque, .result, .legend { padding: 12px; }
+      .pointer { top: 2px; border-left-width: 16px; border-right-width: 16px; border-top-width: 32px; }
+      .footer { margin-top: 10px; font-size: 0.85rem; }
     }
   </style>
 </head>
