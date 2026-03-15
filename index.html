@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pi(e) Day 2026</title>
+  <style>
+    :root {
+      --paper: #fff7e8;
+      --ink: #5d2f17;
+      --berry: #d9537d;
+      --sky: #90d6f9;
+      --mint: #9fe0c5;
+      --butter: #ffd96d;
+      --tomato: #ff8666;
+      --gold: #f0b53f;
+      --shadow: rgba(93, 47, 23, 0.18);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Comic Sans MS", "Trebuchet MS", cursive, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top, #fffef8 0, var(--paper) 52%, #f6dfba 100%);
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .card {
+      width: min(980px, 100%);
+      background: linear-gradient(180deg, #fff8ef, #fff1d6);
+      border: 4px solid #fff;
+      border-radius: 28px;
+      box-shadow: 0 18px 40px var(--shadow), inset 0 0 0 5px #f4cd89;
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before,
+    .card::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.28;
+      pointer-events: none;
+    }
+
+    .card::before {
+      width: 180px;
+      height: 180px;
+      background: #ffd889;
+      top: -60px;
+      right: -40px;
+    }
+
+    .card::after {
+      width: 120px;
+      height: 120px;
+      background: #9ddcf4;
+      bottom: -20px;
+      left: -30px;
+    }
+
+    .header {
+      text-align: center;
+      margin-bottom: 18px;
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      line-height: 0.95;
+      letter-spacing: 0.02em;
+      text-shadow: 2px 2px 0 #fff;
+    }
+
+    .subtitle {
+      margin: 10px 0 0;
+      font-size: clamp(1rem, 2vw, 1.35rem);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 28px;
+      align-items: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .wheel-wrap {
+      position: relative;
+      width: min(100%, 560px);
+      margin: 0 auto;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .pointer {
+      position: absolute;
+      top: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 22px solid transparent;
+      border-right: 22px solid transparent;
+      border-top: 46px solid #ff5f51;
+      filter: drop-shadow(0 3px 0 #c04038);
+      z-index: 3;
+    }
+
+    .pointer::after {
+      content: "";
+      position: absolute;
+      left: -9px;
+      top: -44px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #fff8ef;
+      border: 3px solid #c04038;
+    }
+
+    .wheel-frame {
+      position: relative;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      padding: 18px;
+      background: radial-gradient(circle at 35% 30%, #fff8ef, #efbf62 70%, #d28b26 100%);
+      box-shadow: 0 10px 24px rgba(110, 57, 24, 0.25);
+    }
+
+    #wheel {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      display: block;
+      background: #fff8ef;
+      box-shadow: inset 0 0 0 8px #fff2cc;
+      transform: rotate(0deg);
+      will-change: transform;
+      cursor: grab;
+    }
+
+    #wheel.dragging { cursor: grabbing; }
+
+    .hub {
+      position: absolute;
+      inset: 50%;
+      transform: translate(-50%, -50%);
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fff, #ffd57e 72%, #c48b2b 100%);
+      border: 5px solid #fff7e1;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(92, 46, 19, 0.18);
+      font-size: 1rem;
+      text-align: center;
+      line-height: 1.05;
+      padding: 8px;
+      z-index: 2;
+    }
+
+    .controls {
+      text-align: center;
+      margin-top: 16px;
+    }
+
+    button {
+      appearance: none;
+      border: 0;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #ff9382, #ff6b59);
+      color: white;
+      font: inherit;
+      font-weight: 700;
+      padding: 14px 22px;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #bf4a3d;
+    }
+
+    button:hover { transform: translateY(1px); }
+    button:active { transform: translateY(4px); box-shadow: 0 1px 0 #bf4a3d; }
+    button:disabled { opacity: 0.65; cursor: wait; }
+
+    .side {
+      display: grid;
+      gap: 16px;
+    }
+
+    .plaque,
+    .result,
+    .legend {
+      background: rgba(255,255,255,0.58);
+      border: 3px solid #fff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 8px 18px rgba(110, 57, 24, 0.1);
+    }
+
+    .plaque {
+      font-size: clamp(1.05rem, 2vw, 1.3rem);
+      line-height: 1.45;
+    }
+
+    .result {
+      min-height: 120px;
+      display: grid;
+      align-items: center;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(255,255,255,0.72), rgba(255,242,204,0.88));
+    }
+
+    .result .big {
+      font-size: clamp(1.3rem, 2.5vw, 2rem);
+      line-height: 1.2;
+      margin: 0;
+    }
+
+    .legend ul {
+      list-style: none;
+      padding: 0;
+      margin: 12px 0 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+    }
+
+    .legend li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.98rem;
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(93, 47, 23, 0.28);
+      flex: 0 0 auto;
+    }
+
+    .footer {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 0.95rem;
+      opacity: 0.82;
+    }
+
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { order: -1; }
+      .legend ul { grid-template-columns: 1fr 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .card { padding: 18px; border-radius: 22px; }
+      .legend ul { grid-template-columns: 1fr; }
+      .plaque, .result, .legend { padding: 14px; }
+      .pointer { border-left-width: 18px; border-right-width: 18px; border-top-width: 36px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="header">
+      <h1>Happy Pi(e) Day!</h1>
+      <p class="subtitle">March 14, 2026 · Spin for your destiny slice.</p>
+    </div>
+
+    <section class="layout">
+      <div>
+        <div class="wheel-wrap" id="wheelWrap" aria-label="Pie wheel spinner">
+          <div class="pointer"></div>
+          <div class="wheel-frame">
+            <canvas id="wheel" width="900" height="900"></canvas>
+            <div class="hub">Pie<br>Time</div>
+          </div>
+        </div>
+        <div class="controls">
+          <button id="spinButton" type="button">Spin the Pie Wheel</button>
+        </div>
+      </div>
+
+      <div class="side">
+        <div class="plaque">
+          Eight perfect wedges. A little clip-art charm. A lot of pie energy. Drag, flick, or tap the button and let the wheel decide.
+        </div>
+        <div class="result" aria-live="polite">
+          <p class="big" id="resultText">Take it for a whirl…</p>
+        </div>
+        <div class="legend">
+          <strong>Today’s beloved pies</strong>
+          <ul id="legendList"></ul>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">With apologies to circles everywhere.</div>
+  </main>
+
+  <script>
+    const slices = [
+      { label: 'Pizza Pie', color: '#ff8c69', accent: '#ffd5b1', emoji: '🍕' },
+      { label: 'Apple Pie', color: '#f3c15c', accent: '#ffeab4', emoji: '🍎' },
+      { label: 'Key Lime Pie', color: '#a7dd7d', accent: '#e6f7c9', emoji: '🍋' },
+      { label: 'Quiche', color: '#f6e08f', accent: '#fff7cd', emoji: '🥚' },
+      { label: 'Cherry Pie', color: '#ef7a98', accent: '#ffd6e2', emoji: '🍒' },
+      { label: 'Blueberry Pie', color: '#8da2ff', accent: '#dde2ff', emoji: '🫐' },
+      { label: 'Shepherd\'s Pie', color: '#cbb58d', accent: '#efe3cd', emoji: '🥔' },
+      { label: 'Banoffee Pie', color: '#b88dff', accent: '#eadcff', emoji: '🍌' }
+    ];
+
+    const wheel = document.getElementById('wheel');
+    const ctx = wheel.getContext('2d');
+    const legendList = document.getElementById('legendList');
+    const resultText = document.getElementById('resultText');
+    const spinButton = document.getElementById('spinButton');
+    const wheelWrap = document.getElementById('wheelWrap');
+
+    const fullTurn = Math.PI * 2;
+    const sliceAngle = fullTurn / slices.length;
+    const radius = wheel.width / 2;
+    const center = radius;
+
+    let rotation = 0;
+    let velocity = 0;
+    let rafId = 0;
+    let spinning = false;
+    let dragActive = false;
+    let dragMoved = false;
+    let lastPointerAngle = 0;
+    let lastPointerTime = 0;
+    let angleVelocity = 0;
+    let lastTick = -1;
+
+    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+    function playTick() {
+      const now = audioCtx.currentTime;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1700, now);
+      osc.frequency.exponentialRampToValueAtTime(900, now + 0.035);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + 0.003);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+      osc.connect(gain).connect(audioCtx.destination);
+      osc.start(now);
+      osc.stop(now + 0.055);
+    }
+
+    function normalize(angle) {
+      return ((angle % fullTurn) + fullTurn) % fullTurn;
+    }
+
+    function pointerAngleForEvent(event) {
+      const rect = wheel.getBoundingClientRect();
+      const x = event.clientX - rect.left - rect.width / 2;
+      const y = event.clientY - rect.top - rect.height / 2;
+      return Math.atan2(y, x);
+    }
+
+    function easeOutCubic(t) {
+      return 1 - Math.pow(1 - t, 3);
+    }
+
+    function currentIndex() {
+      const pointerAngle = normalize(-Math.PI / 2 - rotation);
+      return Math.floor(pointerAngle / sliceAngle) % slices.length;
+    }
+
+    function announceResult() {
+      const winner = slices[currentIndex()].label;
+      resultText.textContent = `Hurray! Go have some ${winner}!`;
+      spinButton.disabled = false;
+      spinning = false;
+    }
+
+    function maybeTick() {
+      const idx = currentIndex();
+      if (idx !== lastTick) {
+        lastTick = idx;
+        if (document.visibilityState === 'visible') playTick();
+      }
+    }
+
+    function drawWheel() {
+      ctx.clearRect(0, 0, wheel.width, wheel.height);
+      ctx.save();
+      ctx.translate(center, center);
+      ctx.rotate(rotation);
+
+      for (let i = 0; i < slices.length; i++) {
+        const start = -Math.PI / 2 + i * sliceAngle;
+        const end = start + sliceAngle;
+        const slice = slices[i];
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius - 12, start, end);
+        ctx.closePath();
+        ctx.fillStyle = slice.color;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.arc(0, 0, radius - 82, start, end);
+        ctx.closePath();
+        ctx.fillStyle = slice.accent;
+        ctx.fill();
+
+        ctx.save();
+        ctx.rotate(start + sliceAngle / 2);
+        ctx.translate(radius * 0.55, 0);
+        ctx.rotate(Math.PI / 2);
+        ctx.fillStyle = '#5d2f17';
+        ctx.textAlign = 'center';
+        ctx.font = 'bold 39px "Comic Sans MS", "Trebuchet MS", cursive';
+        wrapText(`${slice.emoji} ${slice.label}`, 0, -14, 150, 40);
+        ctx.restore();
+      }
+
+      for (let i = 0; i < slices.length; i++) {
+        const a = -Math.PI / 2 + i * sliceAngle;
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * (radius - 12), Math.sin(a) * (radius - 12));
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = 'rgba(255,255,255,0.76)';
+        ctx.stroke();
+      }
+
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(center, center, radius - 10, 0, fullTurn);
+      ctx.lineWidth = 10;
+      ctx.strokeStyle = '#fff4d4';
+      ctx.stroke();
+    }
+
+    function wrapText(text, x, y, maxWidth, lineHeight) {
+      const words = text.split(' ');
+      let line = '';
+      let offsetY = y;
+      for (let i = 0; i < words.length; i++) {
+        const test = `${line}${words[i]} `;
+        if (ctx.measureText(test).width > maxWidth && i > 0) {
+          ctx.fillText(line.trim(), x, offsetY);
+          line = `${words[i]} `;
+          offsetY += lineHeight;
+        } else {
+          line = test;
+        }
+      }
+      ctx.fillText(line.trim(), x, offsetY);
+    }
+
+    function animateInertia() {
+      if (!spinning) return;
+      rotation += velocity;
+      velocity *= 0.985;
+      drawWheel();
+      maybeTick();
+
+      if (Math.abs(velocity) < 0.0021) {
+        spinning = false;
+        snapToNearest();
+        return;
+      }
+      rafId = requestAnimationFrame(animateInertia);
+    }
+
+    function snapToNearest() {
+      const idx = currentIndex();
+      const target = -Math.PI / 2 - (idx + 0.5) * sliceAngle;
+      const startRotation = rotation;
+      let delta = target - startRotation;
+      while (delta > Math.PI) delta -= fullTurn;
+      while (delta < -Math.PI) delta += fullTurn;
+      const duration = 620;
+      const start = performance.now();
+      spinButton.disabled = true;
+      spinning = true;
+
+      function step(now) {
+        const t = Math.min(1, (now - start) / duration);
+        rotation = startRotation + delta * easeOutCubic(t);
+        drawWheel();
+        maybeTick();
+        if (t < 1) {
+          rafId = requestAnimationFrame(step);
+        } else {
+          announceResult();
+        }
+      }
+      rafId = requestAnimationFrame(step);
+    }
+
+    function beginSpin(power = 1) {
+      cancelAnimationFrame(rafId);
+      resultText.textContent = 'Round and round it goes…';
+      spinButton.disabled = true;
+      spinning = true;
+      velocity = 0.38 + Math.random() * 0.14 + power;
+      if (Math.random() > 0.5) velocity *= -1;
+      maybeTick();
+      animateInertia();
+    }
+
+    function handlePointerDown(event) {
+      event.preventDefault();
+      if (spinning) {
+        cancelAnimationFrame(rafId);
+        spinning = false;
+        spinButton.disabled = false;
+      }
+      audioCtx.resume();
+      dragActive = true;
+      dragMoved = false;
+      wheel.classList.add('dragging');
+      lastPointerAngle = pointerAngleForEvent(event);
+      lastPointerTime = performance.now();
+      angleVelocity = 0;
+      wheel.setPointerCapture(event.pointerId);
+    }
+
+    function handlePointerMove(event) {
+      if (!dragActive) return;
+      const angle = pointerAngleForEvent(event);
+      let delta = angle - lastPointerAngle;
+      while (delta > Math.PI) delta -= fullTurn;
+      while (delta < -Math.PI) delta += fullTurn;
+      rotation += delta;
+      dragMoved = true;
+      const now = performance.now();
+      const dt = Math.max(16, now - lastPointerTime);
+      angleVelocity = delta / dt * 16;
+      lastPointerAngle = angle;
+      lastPointerTime = now;
+      drawWheel();
+      maybeTick();
+    }
+
+    function handlePointerUp(event) {
+      if (!dragActive) return;
+      dragActive = false;
+      wheel.classList.remove('dragging');
+      try { wheel.releasePointerCapture(event.pointerId); } catch {}
+      if (dragMoved && Math.abs(angleVelocity) > 0.01) {
+        spinning = true;
+        spinButton.disabled = true;
+        velocity = Math.max(-0.55, Math.min(0.55, angleVelocity * 1.8));
+        resultText.textContent = 'Round and round it goes…';
+        animateInertia();
+      } else if (!dragMoved) {
+        beginSpin();
+      } else {
+        snapToNearest();
+      }
+    }
+
+    function populateLegend() {
+      legendList.innerHTML = slices.map(slice =>
+        `<li><span class="swatch" style="background:${slice.color}"></span>${slice.label}</li>`
+      ).join('');
+    }
+
+    spinButton.addEventListener('click', () => {
+      audioCtx.resume();
+      beginSpin();
+    });
+
+    wheel.addEventListener('pointerdown', handlePointerDown);
+    wheel.addEventListener('pointermove', handlePointerMove);
+    wheel.addEventListener('pointerup', handlePointerUp);
+    wheel.addEventListener('pointercancel', handlePointerUp);
+
+    populateLegend();
+    drawWheel();
+  </script>
+</body>
+</html>
